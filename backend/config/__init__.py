@@ -6,7 +6,7 @@ from typing import Final, overload
 import yarl
 from dotenv import load_dotenv
 
-from utils.database import safe_int, safe_str_to_bool
+from utils import safe_int, safe_str_to_bool
 
 load_dotenv()
 
@@ -48,6 +48,8 @@ ROMM_TMP_PATH: Final[str | None] = _get_env("ROMM_TMP_PATH")
 LIBRARY_BASE_PATH: Final[str] = f"{ROMM_BASE_PATH}/library"
 RESOURCES_BASE_PATH: Final[str] = f"{ROMM_BASE_PATH}/resources"
 ASSETS_BASE_PATH: Final[str] = f"{ROMM_BASE_PATH}/assets"
+# Scheduled tasks rebuild the metadata dumps here; nginx refuses to serve this folder.
+METADATA_DUMPS_PATH: Final[str] = f"{RESOURCES_BASE_PATH}/metadata"
 CACHE_BASE_PATH: Final[str] = (
     f"{ROMM_TMP_PATH or '/tmp/romm'}/cache"  # trunk-ignore(bandit/B108)
 )
@@ -173,8 +175,10 @@ FLASHPOINT_API_ENABLED: Final[bool] = safe_str_to_bool(
 # HOWLONGTOBEAT
 HLTB_API_ENABLED: Final[bool] = safe_str_to_bool(_get_env("HLTB_API_ENABLED"))
 
-# DEMOZOO / POUET (public JSON, no API key)
-DEMOZOO_API_ENABLED: Final[bool] = safe_str_to_bool(_get_env("DEMOZOO_API_ENABLED"))
+# DEMOZOO
+DEMOZOO_API_KEY: Final[str | None] = _get_env("DEMOZOO_API_KEY")
+
+# POUET (public JSON, no API key)
 POUET_API_ENABLED: Final[bool] = safe_str_to_bool(_get_env("POUET_API_ENABLED"))
 # CSDb XML webservice, C64 stills
 CSDB_API_ENABLED: Final[bool] = safe_str_to_bool(_get_env("CSDB_API_ENABLED"))

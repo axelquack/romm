@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-07
+
+- Merged upstream `rommapp/romm` `master` (`9a6c9db`, 6 Dec 2026). The fork was 167 commits behind and 17 ahead. Those 17 are documentation, the dev-container env gitignore, and the November dependency bumps.
+- `frontend/package-lock.json` conflicted. Upstream `follow-redirects` is 1.16.3, so the fork override that pinned 1.16.2 is removed. Upstream's lockfile already has `vue-i18n` 11.4.24 and `@intlify/shared` 11.4.24 (patched for GHSA-9qc3-h48f-7h96 and GHSA-786j-gfwp-vhm5) and `serialize-javascript` 7.1.4. `uv.lock` has `tornado` 6.6.1 (patched for GHSA-5cjw-f85j-cv6r).
+- Kept the fork overrides for `fast-uri` 3.1.9, which upstream already resolves, and `glob` 14.0.2. The glob override replaces upstream's `glob` 11.1.0 and the nested `js-beautify` copy at 13.0.7, and it pulls `path-scurry` 3.0.3. `glob` 11.1.0 is in GHSA-3g3m-2fjr-6pw4 (`>= 9.0.0, < 13.0.7`). `glob` 14.0.2 is the patched 14.x release for that advisory. It remains in GHSA-qxr8-q827-836c and GHSA-c6wh-w8c3-cv3g, which are fixed in 14.0.6. This sync does not bump past the existing override.
+
 ## 2026-11-16
 
 - Merged upstream `rommapp/romm` `master` (07b193c, 15 Nov 2026) into this fork. The fork was 2,518 commits behind and 13 commits ahead. Those 13 were documentation, the `.devcontainer/dev.env` gitignore, and earlier dependency bumps.
