@@ -1,8 +1,6 @@
 import asyncio
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from typing import Any, Final, NotRequired, TypedDict
-
-import socketio
 
 from config.config_manager import config_manager as cm
 from endpoints.responses.rom import SimpleRomSchema
@@ -48,6 +46,7 @@ from handler.metadata.ss_handler import (
     get_preferred_media_types,
 )
 from handler.metadata.steam_handler import SteamRom
+from handler.scan.audience import ScanAudience
 from handler.scan.lookups import RomLookups
 from handler.scan.merge import (
     apply_artwork_priority,
@@ -75,7 +74,13 @@ from logger.logger import log
 from models.assets import MemoryCardVersion, Save, Screenshot, State
 from models.firmware import Firmware
 from models.platform import Platform
-from models.rom import METADATA_SOURCE_COLUMNS, Rom, RomFile, RomFileCategory
+from models.rom import (
+    METADATA_SOURCE_COLUMNS,
+    Rom,
+    RomFile,
+    RomFileCategory,
+    apply_file_stats,
+)
 from models.user import User
 from utils import emoji
 from utils.audio_tags import persist_embedded_cover, remove_persisted_cover
@@ -288,14 +293,28 @@ _SCANNING_ROM_EXCLUDE: Final = {
 
 
 async def emit_scanning_rom(
-    socket_manager: socketio.AsyncRedisManager, rom: Rom, *, is_new: bool
+    audience: ScanAudience,
+    rom: Rom,
+    *,
+    is_new: bool,
+    files: Sequence[RomFile] | None = None,
+    identifying: bool = False,
 ) -> None:
-    """Report a scanned rom; `is_new` lets clients count only roms the scan added."""
+    """Report a scanned rom; `is_new` lets clients count only roms the scan added.
+
+    Args:
+        files: The rom's scanned files, passed when the database doesn't hold them yet.
+        identifying: True when the rom is reported before its metadata lookup.
+    """
+    if files is not None:
+        apply_file_stats(rom, files)
     payload = SimpleRomSchema.from_orm_with_factory(rom).model_dump(
         exclude=_SCANNING_ROM_EXCLUDE
     )
     payload["is_new"] = is_new
-    await socket_manager.emit("scan:scanning_rom", payload)
+    await audience.emit_rom(
+        "scan:scanning_rom", payload, rom, rating_pending=identifying
+    )
 
 
 def _log_unidentified(
@@ -340,7 +359,8 @@ async def scan_rom(
     metadata_sources: list[str],
     newly_added: bool,
     launchbox_remote_enabled: bool = True,
-    socket_manager: socketio.AsyncRedisManager | None = None,
+    audience: ScanAudience | None = None,
+    scanned_files: Sequence[RomFile] | None = None,
 ) -> Rom:
     rom_attrs = seed_rom_attrs(scan_type, platform, rom, fs_rom, newly_added)
     is_complete_rescan = not newly_added and scan_type == ScanType.COMPLETE
@@ -361,8 +381,14 @@ async def scan_rom(
     scanning_rom = rom if newly_added else db_rom_handler.add_rom(Rom(**rom_attrs))
     scanning_rom.is_identifying = True
 
-    if socket_manager:
-        await emit_scanning_rom(socket_manager, scanning_rom, is_new=newly_added)
+    if audience:
+        await emit_scanning_rom(
+            audience,
+            scanning_rom,
+            is_new=newly_added,
+            files=scanned_files,
+            identifying=True,
+        )
 
     # Run hash fetches concurrently
     (
