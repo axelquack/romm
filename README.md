@@ -63,7 +63,7 @@ Prefer a hosted deploy over wiring up the stack yourself?
 
 ## Security
 
-Report vulnerabilities as described in [SECURITY.md](./SECURITY.md). Dependabot alerts and automatic security updates are enabled on this fork. Last synced with upstream `rommapp/romm` `master` at `9a6c9db` (6 Dec 2026). See [docs/changelog.md](docs/changelog.md).
+Report vulnerabilities as described in [SECURITY.md](./SECURITY.md). Dependabot alerts and automatic security updates are enabled on this fork. Last synced with upstream `rommapp/romm` `master` at `9a6c9db` (6 Dec 2026). On 28 Dec 2026 the fork raised `axios` to 1.22.0 for CVE-2026-144616. Pillow stays at 13.0.0 until 13.1.0 ships, and `openapi-typescript-codegen` stays at 0.29.0 because no patched release exists. See [docs/changelog.md](docs/changelog.md).
 
 Dev container defaults live in `.devcontainer/dev.env.example`. The dev container copies that file to `.devcontainer/dev.env` when the local file is missing, and `.devcontainer/dev.env` is gitignored.
 

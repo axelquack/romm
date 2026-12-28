@@ -23,3 +23,5 @@ This information will help us investigate and patch the issue more quickly.
 ## Dependency updates
 
 Dependabot alerts and automatic security updates are enabled on this fork as of 2026-11-13.
+
+On 28 Dec 2026, `axios` moved from 1.21.1 to 1.22.0 (CVE-2026-144616). `pillow` remains 13.0.0 because the patched 13.1.0 release is not published yet (CVE-2026-137940). `openapi-typescript-codegen` remains 0.29.0 because CVE-2026-108551 has no patched release. Details are in [docs/changelog.md](docs/changelog.md).

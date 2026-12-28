@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-28
+
+- Raised `axios` from 1.21.1 to 1.22.0 (CVE-2026-144616 / GHSA-26pv-57r2-4g6r). The declared range is now `^1.22.0`. Axios 1.23.0 was published on 22 Dec 2026, inside `frontend/.npmrc` `min-release-age=7`, so this bump stops at the first patched release. Axios 1.22.0 drops the `proxy-from-env` runtime dependency. `npm audit` in `frontend/` no longer reports the axios advisory.
+- Left `pillow` at 13.0.0. CVE-2026-137940 is fixed in Pillow 13.1.0, which is not on PyPI yet (maintainers confirmed a 2 Jan 2027 release). The bug is an `ImageMath` divide or modulo of `INT32_MIN` by `-1`. This tree never imports `ImageMath`. `uv lock --upgrade-package pillow` makes no change.
+- Left `openapi-typescript-codegen` at 0.29.0. CVE-2026-108551 has no patched release through 0.32.0. Versions from 0.30 refuse localhost schema URLs, which `npm run generate` needs, and Renovate already holds the package below 0.30. `@hey-api/openapi-ts` is the maintained successor and is not a drop-in for the current generate flags. The generate script writes types only (`--exportServices false --exportSchemas false --exportCore false`), and the committed files under `frontend/src/__generated__/` are `export type` declarations. The package stays a devDependency. `npm audit` still reports this advisory with no fix available.
+
 ## 2026-12-07
 
 - Merged upstream `rommapp/romm` `master` (`9a6c9db`, 6 Dec 2026). The fork was 167 commits behind and 17 ahead. Those 17 are documentation, the dev-container env gitignore, and the November dependency bumps.
