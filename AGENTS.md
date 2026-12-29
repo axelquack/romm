@@ -10,6 +10,13 @@ This file holds the fork rules and the upstream repository guide. [CLAUDE.md](CL
 
 Herdr agent: Oskar (Library) · RomM fork & catalog (pane w2:p1)
 
+
+### Routing
+
+- **Grok Build (cloud agents):** pure repo work needing no LAN access, delivered as a PR (`exec:grok-build`).
+- **Herdr on `haumea`:** anything touching hosts, VMs, Home Assistant, NAS, or LAN-only services (`exec:herdr-romm`).
+- **Shared rulebook:** [`grok-bot-stack/docs/agent-rules.md`](https://github.com/axelquack/grok-bot-stack/blob/master/docs/agent-rules.md) (hard limits mirrored in `.grok/config.toml`).
+
 ## Documentation, commit & push
 
 Standing rule from Axel (2026-11-12), for every Grok bot and herdr agent working in this repo:
